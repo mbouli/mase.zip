@@ -1,9 +1,12 @@
 {
   "name": "mase-zip",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
+    "photos": "node scripts/photos.mjs",
+    "predev": "npm run photos",
     "dev": "next dev --turbopack",
+    "prebuild": "npm run photos",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
@@ -12,7 +15,6 @@
     "@vercel/analytics": "^1.5.0",
     "@vercel/speed-insights": "^1.2.0",
     "framer-motion": "^12.23.12",
-    "gsap": "^3.13.0",
     "next": "15.4.5",
     "react": "19.1.0",
     "react-dom": "19.1.0"
@@ -25,6 +27,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.4.5",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

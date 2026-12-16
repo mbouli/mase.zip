@@ -3,44 +3,47 @@
 @font-face {
   font-family: 'PPNM-Medium';
   src: url('../../public/font/PPNM-Medium.woff') format("woff");
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'PPNM-Regular';
   src: url('../../public/font/PPNM-Book.woff') format("woff");
+  font-display: swap;
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-paper: #F3EFE8;
+  --color-ink: #141414;
+  --font-sans: 'PPNM-Regular', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'PPNM-Medium', ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: 'PPNM-Regular';
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
   letter-spacing: .02em;
-  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.link {
-  letter-spacing: .02em;
-  font-family: 'PPNM-Medium';
-  -webkit-font-smoothing: antialiased;
+.wall-mask {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 92px, #000 calc(100% - 92px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 92px, #000 calc(100% - 92px), transparent 100%);
 }
 
-.italic {
-  font-family: 'Italic';
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: .06;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
