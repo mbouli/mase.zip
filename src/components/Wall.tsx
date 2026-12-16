@@ -41,7 +41,14 @@ function measure(): Metrics {
     const vh = window.innerHeight
     const cols = vw < 768 ? 2.9 : vw < 1100 ? 5 : 7
     const pitch = Math.min(vw / cols, 250)
-    return { vw, vh, pitch, tile: Math.round(pitch * 0.68), lensR: 0.45 * Math.min(vw, vh) }
+    return { vw, vh, pitch, tile: Math.round(pitch * 0.76), lensR: 0.45 * Math.min(vw, vh) }
+}
+
+const photoRect = (t: Tile) => (t.el.firstElementChild as HTMLElement).getBoundingClientRect()
+
+function fit(p: Photo) {
+    const a = p.width / p.height
+    return a >= 1 ? { w: 1, h: 1 / a } : { w: a, h: 1 }
 }
 
 const mod = (n: number, m: number) => ((n % m) + m) % m
@@ -255,7 +262,7 @@ export default function Wall({ photos, order, ready, paused, reduced, onCenter, 
             else if (e.key === 'ArrowDown') c.ty += step
             else if (e.key === 'Enter') {
                 const t = nearestTile()
-                if (t) live.current.onOpen(t.id, t.el.getBoundingClientRect())
+                if (t) live.current.onOpen(t.id, photoRect(t))
                 return
             } else return
             e.preventDefault()
@@ -270,7 +277,7 @@ export default function Wall({ photos, order, ready, paused, reduced, onCenter, 
             rectOf: (id: string) => {
                 const t = nearestTile(id)
                 if (!t) return null
-                const r = t.el.getBoundingClientRect()
+                const r = photoRect(t)
                 const onScreen = r.right > 0 && r.bottom > 0 && r.left < window.innerWidth && r.top < window.innerHeight
                 return onScreen ? r : null
             },
@@ -342,7 +349,7 @@ export default function Wall({ photos, order, ready, paused, reduced, onCenter, 
         if (!d) return
         if (!d.moved) {
             const t = d.key ? tiles.current.get(d.key) : null
-            if (t) onOpen(t.id, t.el.getBoundingClientRect())
+            if (t) onOpen(t.id, photoRect(t))
             return
         }
         const first = d.samples[0]
@@ -370,17 +377,25 @@ export default function Wall({ photos, order, ready, paused, reduced, onCenter, 
             aria-label="Photo wall. Drag, scroll or use the arrow keys to move; Enter opens the photo in the middle."
             role="application"
         >
-            {cells.map(({ key, c, r, id }) => (
-                <div
-                    key={key}
-                    data-key={key}
-                    ref={tileRef(key, c, r, id)}
-                    className="absolute top-0 left-0 cursor-pointer will-change-transform"
-                    style={{ width: tileSize, height: tileSize }}
-                >
-                    <PhotoFill photo={photos[id]} alt="" sizes={TILE_SIZES} eager />
-                </div>
-            ))}
+            {cells.map(({ key, c, r, id }) => {
+                const { w, h } = fit(photos[id])
+                return (
+                    <div
+                        key={key}
+                        data-key={key}
+                        ref={tileRef(key, c, r, id)}
+                        className="pointer-events-none absolute top-0 left-0 will-change-transform"
+                        style={{ width: tileSize, height: tileSize }}
+                    >
+                        <div
+                            className="pointer-events-auto absolute cursor-pointer"
+                            style={{ left: `${(1 - w) * 50}%`, top: `${(1 - h) * 50}%`, width: `${w * 100}%`, height: `${h * 100}%` }}
+                        >
+                            <PhotoFill photo={photos[id]} alt="" sizes={TILE_SIZES} eager />
+                        </div>
+                    </div>
+                )
+            })}
         </div>
     )
 }
