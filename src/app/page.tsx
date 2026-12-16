@@ -1,21 +1,17 @@
-import Loader from '@/components/Loader';
 import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer';
-import HeroSection from '@/components/HeroSection';
-import { SpeedInsights } from "@vercel/speed-insights/next"
-import { Analytics } from "@vercel/analytics/next"
-
-
+import Archive from '@/components/Archive'
+import { SpeedInsights } from '@vercel/speed-insights/next'
+import { Analytics } from '@vercel/analytics/next'
+import photos from '@/data/photos.json'
+import type { Photo } from '@/lib/archive'
 
 export default function Home() {
   return (
-    <>
-      <Loader />
+    <main>
       <Navbar />
-      <HeroSection />
+      <Archive photos={photos as Photo[]} />
       <SpeedInsights />
       <Analytics />
-      <Footer />
-    </>
+    </main>
   )
 }
